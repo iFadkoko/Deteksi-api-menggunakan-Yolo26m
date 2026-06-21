@@ -1,3 +1,4 @@
 openvino-dev 
 openvino 
 opencv-python
+ultralytics
