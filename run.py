@@ -84,3 +84,23 @@ class threadedVidioCapture:
         return self.cap.isOpened()
     
 
+class FPSCounter:
+    def __init__(self, windows_size=60):
+        self.timestamp = deque(maxlen=window_size)
+        self.inference_times = deque(maxlen=windows_size)
+        
+    def tick (self, inference_ms=None):
+        self.timestamps.append(time.perf_counter())
+        if inference_ms is not None:
+            self.inference_times.append(inference_ms)
+            
+    @property
+    def fps(self):
+        if len(self.timestamps) < 2:
+            return 0.0
+        elapsed = self.timestamps[-1] - self.timestamp[0]
+        return (len(self.timestamps) - 1) / elapsed if elasep > 0 else 0.0
+    
+    @property
+    def avg_inference_ms(self)
+        return sum(self.inference_times) / len(self.inference_times) if self.inference_times else 0.0
