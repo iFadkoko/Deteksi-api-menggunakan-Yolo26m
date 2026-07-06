@@ -11,7 +11,7 @@ def trainModel():
     # Menjalankan proses training
     result = model.train(
         data=dataYAML,
-        epochs=10, 
+        epochs=50, 
         batch=16, 
         imgsz=640, 
         

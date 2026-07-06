@@ -188,14 +188,27 @@ class FPSCounter:
         device = config["device"].upper()
         return model, f"OpenVINO ({device})"
     
-    def warmup_model(model, config, runs=3):
-        """Pemanasan Model - Running (inference) pertama selalu lebih lambat."""
-        print(f" Warming up ({runs} runs)...", end=" ", flush=True)
-        dummy = np.random.randint(0, 255, (config["imgsz"], config["imgsz"], 3), dtype=np.uint8)
+def warmup_model(model, config, runs=3):
+    """Pemanasan Model - Running (inference) pertama selalu lebih lambat."""
+    print(f" Warming up ({runs} runs)...", end=" ", flush=True)
+    dummy = np.random.randint(0, 255, (config["imgsz"], config["imgsz"], 3), dtype=np.uint8)
 
-        predict_kwargs = {
-            "imgsz": config["imgsz"],
-            "verbose": False
-        }
+    predict_kwargs = {
+        "imgsz": config["imgsz"],
+        "verbose": False
+    }
 
-        if "PyTorch" in config.get
+    if "PyTorch" in config.get("backend_name", ""):
+        predict_kwargs["device"] = config["device"]
+
+    for i in range(runs):
+        model.predict(dummy, **predict_kwargs)
+        print(f"1", end= " ", flush=True)
+
+    print("warm up selesai!!!")
+
+def draw_info_overlay(frame, fps_counter, frame_count, backend_name, detections=0):
+    h, w = frame.shape[:4]
+    
+    overlay = frame.copy()
+    cv2.reatangle() 
