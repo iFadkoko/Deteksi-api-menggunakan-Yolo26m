@@ -1,4 +1,7 @@
 venv/
 latihan/
 .idea/
-dataset/
+Dataset/
+**/__pycache__/
+*.pyc
+

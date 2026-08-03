@@ -31,15 +31,25 @@ import numpy as np
 import torch
 from collections import deque
 from ultralytics import YOLO
+from pathlib import Path
 
+# Mendapatkan path absolut dari root project (parent dari folder inference)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Deteksi path model PyTorch dan OpenVINO secara otomatis
+best_in_models = PROJECT_ROOT / "Models" / "best.pt"
+best_in_results = PROJECT_ROOT / "Result" / "finetune" / "yolov26m_FireAndSmoke" / "weights" / "best.pt"
+
+pytorch_path = str(best_in_models if best_in_models.exists() else best_in_results)
+openvino_path = str(Path(pytorch_path).parent / "best_openvino_model")
 
 # ==========================================================================
 # KONFIGURASI
 # ==========================================================================
 CONFIG = {
     # --- Path Model ---
-    "pytorch_model": "result/finetune/yolov26m_FireAndSmoke/weights/best.pt",
-    "openvino_model": "result/finetune/yolov26m_FireAndSmoke/weights/best_openvino_model",
+    "pytorch_model": pytorch_path,
+    "openvino_model": openvino_path,
 
     # --- Inference ---
     "conf_threshold": 0.35,       # Confidence threshold
@@ -290,7 +300,9 @@ def draw_info_overlay(frame, fps_counter, frame_count, backend_name, detections=
 # ==========================================================================
 # Screenshot
 # ==========================================================================
-def save_screenshot(frame, output_dir="screenshots"):
+def save_screenshot(frame, output_dir=None):
+    if output_dir is None:
+        output_dir = str(PROJECT_ROOT / "Screenshots")
     os.makedirs(output_dir, exist_ok=True)
     timestamp = time.strftime("%Y%m%d_%H%M%S")
     filename = os.path.join(output_dir, f"detection_{timestamp}.jpg")

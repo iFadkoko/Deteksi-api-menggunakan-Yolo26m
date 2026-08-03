@@ -1,6 +1,6 @@
-path: dataset
+path: Dataset
 train: train/images
-val: val/images
+val: valid/images
 test: test/images
 
 names:

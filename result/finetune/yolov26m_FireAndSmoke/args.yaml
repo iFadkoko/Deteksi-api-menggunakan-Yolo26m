@@ -2,17 +2,17 @@ task: detect
 mode: train
 model: yolo26m.pt
 data: dataset.yaml
-epochs: 10
+epochs: 35
 time: null
 patience: 100
-batch: 16
+batch: -1
 imgsz: 640
 save: true
 save_period: -1
 cache: false
 device: '0'
 workers: 8
-project: results/finetune
+project: result/finetune
 name: yolov26m_FireAndSmoke
 exist_ok: false
 pretrained: true
@@ -107,4 +107,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: botsort.yaml
-save_dir: E:\TA\FireAndSmoke\FireAndSmoke\runs\detect\results\finetune\yolov26m_FireAndSmoke
+save_dir: E:\CODING\BELAJAR PYTHON\result\finetune\yolov26m_FireAndSmoke
