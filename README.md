@@ -15,10 +15,10 @@ Project ini dirancang untuk dua skenario utama:
 ### Python
 | Komponen | Versi |
 |----------|-------|
-| **Python** | `3.10` – `3.12` _(rekomendasi: **3.11**)_ |
+| **Python** | `3.10` – `3.13` _(rekomendasi: **3.11**)_ |
 
 > [!WARNING]
-> **Hindari Python 3.13+** — beberapa dependensi seperti `torch`, `openvino`, dan `ultralytics` belum sepenuhnya stabil atau belum tersedia wheel resmi untuk Python 3.13. Gunakan Python 3.11 untuk kompatibilitas terbaik.
+> **Hindari Python 3.14+** — beberapa dependensi seperti `torch`, `openvino`, dan `ultralytics` belum sepenuhnya stabil atau belum tersedia wheel resmi untuk Python 3.13. Gunakan Python 3.11 untuk kompatibilitas terbaik.
 
 ### Skenario Fine-Tuning (GPU Training)
 | Komponen | Minimum | Rekomendasi |
