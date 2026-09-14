@@ -1,4 +1,4 @@
-openvino
-openvino-dev
-opencv-python
+openvino 
+openvino-dev 
+opencv-python 
 ultralytics

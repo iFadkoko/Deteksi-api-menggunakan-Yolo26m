@@ -1,7 +1,6 @@
 venv/
-latihan/
 .idea/
-Dataset/
 **/__pycache__/
 *.pyc
-
+/Screenshots
+/result

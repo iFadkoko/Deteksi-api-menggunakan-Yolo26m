@@ -41,7 +41,7 @@ best_in_models = PROJECT_ROOT / "Models" / "best.pt"
 best_in_results = PROJECT_ROOT / "Result" / "finetune" / "yolov26m_FireAndSmoke" / "weights" / "best.pt"
 
 pytorch_path = str(best_in_models if best_in_models.exists() else best_in_results)
-openvino_path = str(Path(pytorch_path).parent / "best_openvino_model")
+openvino_path = r"C:\Coding\TA\TUGAS AKHIR FINAL FORM\Fire-and-Smoke-YOLO26m\result\finetune\yolov26m_FireAndSmoke\weights\best_openvino_model"
 
 # ==========================================================================
 # KONFIGURASI
@@ -52,23 +52,23 @@ CONFIG = {
     "openvino_model": openvino_path,
 
     # --- Inference ---
-    "conf_threshold": 0.35,       # Confidence threshold
-    "imgsz": 640,                # Resolusi inference (640 = default training)
-    "device": "cpu",             # "cpu" atau "gpu" (Intel Iris Xe iGPU)
-    "backend": "auto",           # "auto", "openvino", atau "pytorch"
-                                 # auto = coba OpenVINO dulu, fallback PyTorch
+    "conf_threshold": 0.35, 
+    "imgsz": 640,           
+    "device": "cpu",        
+    "backend": "auto",      
+                            
 
     # --- Webcam ---
     "camera_id": 0,
-    "camera_width": 640,
-    "camera_height": 480,
+    "camera_width": 1280,
+    "camera_height": 720,
     "camera_fps": 30,
 
     # --- Performa ---
     "warmup_runs": 3,
     "show_fps": True,
     "max_det": 20,
-    "num_threads": 8,            # i5-1135G7 = 4 Core / 8 Thread
+    "num_threads": 8,            
 
     # --- Threading ---
     "threaded_capture": True,
@@ -271,6 +271,49 @@ def warmup_model(model, config, runs=3):
 # ==========================================================================
 # Draw Overlay
 # ==========================================================================
+BOX_COLORS = {
+    # Format warna OpenCV adalah BGR, bukan RGB.
+    "fire": (255, 0, 0),        # biru, kontras dengan warna api
+    "smoke": (255, 0, 255),     # ungu, kontras dengan asap
+    "nonfire": (235, 206, 135), # biru muda
+    "light": (0, 255, 255),     # kuning
+}
+
+
+def draw_detection_boxes(frame, result):
+    """Gambar bounding box tipis dengan label kecil dan warna per kelas."""
+    annotated = frame.copy()
+    if result.boxes is None:
+        return annotated
+
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    font_scale = 0.42
+    line_thickness = 1
+    text_thickness = 1
+
+    for box in result.boxes:
+        x1, y1, x2, y2 = map(int, box.xyxy[0].cpu().tolist())
+        confidence = float(box.conf[0])
+        class_id = int(box.cls[0])
+        class_name = str(result.names[class_id])
+        color = BOX_COLORS.get(class_name.lower(), (255, 255, 255))
+        label = f"{class_name} {confidence:.0%}"
+
+        cv2.rectangle(annotated, (x1, y1), (x2, y2), color, line_thickness)
+        (text_w, text_h), baseline = cv2.getTextSize(
+            label, font, font_scale, text_thickness
+        )
+        label_y1 = max(0, y1 - text_h - baseline - 5)
+        label_y2 = max(text_h + baseline + 5, y1)
+        cv2.rectangle(annotated, (x1, label_y1), (x1 + text_w + 6, label_y2), color, -1)
+        cv2.putText(
+            annotated, label, (x1 + 3, label_y2 - baseline - 2),
+            font, font_scale, (20, 20, 20), text_thickness, cv2.LINE_AA,
+        )
+
+    return annotated
+
+
 def draw_info_overlay(frame, fps_counter, frame_count, backend_name, detections=0):
     h, w = frame.shape[:2]
 
@@ -444,9 +487,9 @@ def main():
 
                 num_det = len(result.boxes) if result.boxes is not None else 0
 
-                # Annotasi (dengan fallback jika masih error)
+                # Annotasi bounding box tipis, label kecil, dan warna kustom.
                 try:
-                    annotated = result.plot()
+                    annotated = draw_detection_boxes(frame, result)
                 except (ValueError, RuntimeError):
                     annotated = frame.copy()
 

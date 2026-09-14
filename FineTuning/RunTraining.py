@@ -3,16 +3,15 @@ import shutil
 from pathlib import Path
 from ultralytics import YOLO
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-dataYAML = str(PROJECT_ROOT / 'dataset.yaml')
-baseModel = str(PROJECT_ROOT / 'Models' / 'yolo26m.pt')
+dataYAML = r"C:\Coding\TA\TUGAS AKHIR FINAL FORM\Fire-and-Smoke-YOLO26m\dataset.yaml"
+baseModel = r"C:\Coding\TA\TUGAS AKHIR FINAL FORM\Fire-and-Smoke-YOLO26m\Models\yolo26m.pt"
 
 def trainModel():
     print("====== Memulai pelatihan model ======")
     model = YOLO(baseModel)
     
-    project_dir = str(PROJECT_ROOT / 'Result' / 'finetune')
+    project_dir = "finetune/yolov26m_FireAndSmoke"
     run_name = 'yolov26m_FireAndSmoke'
     
     result = model.train(
@@ -26,7 +25,8 @@ def trainModel():
         save_period=-1,
         plots=True,
         device=0,
-        task='detect'
+        task='detect',
+        optimizer='auto'
     )
     
     print("====== Pelatihan model selesai ======")
@@ -34,14 +34,6 @@ def trainModel():
     best_model_path = os.path.join(save_dir, 'weights', 'best.pt')
     last_model_path = os.path.join(save_dir, 'weights', 'last.pt')
     
-    # Salin model terbaik ke folder models/ untuk deployment/inferensi langsung
-    try:
-        target_best_path = PROJECT_ROOT / 'Models' / 'best.pt'
-        shutil.copy2(best_model_path, target_best_path)
-        print(f"✓ Model terbaik disalin ke: {target_best_path}")
-    except Exception as e:
-        print(f"⚠ Gagal menyalin best.pt ke folder models: {e}")
-        
     print(f"Folder hasil training: {save_dir}")
     print(f"Model Terbaik (Best): {best_model_path}")
     print(f"Model Terakhir (Last): {last_model_path}")
