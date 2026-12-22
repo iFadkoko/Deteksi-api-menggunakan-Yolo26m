@@ -41,7 +41,7 @@ best_in_models = PROJECT_ROOT / "Models" / "best.pt"
 best_in_results = PROJECT_ROOT / "Result" / "finetune" / "yolov26m_FireAndSmoke" / "weights" / "best.pt"
 
 pytorch_path = str(best_in_models if best_in_models.exists() else best_in_results)
-openvino_path = r"C:\Coding\TA\TUGAS AKHIR FINAL FORM\Fire-and-Smoke-YOLO26m\result\finetune\yolov26m_FireAndSmoke\weights\best_openvino_model"
+openvino_path = r"D:\iFad\TA\Deteksi-api-menggunakan-Yolo26m\result\finetune\yolov26m_FireAndSmoke\weights\best_openvino_model"
 
 # ==========================================================================
 # KONFIGURASI
