@@ -1,0 +1,192 @@
+<UserControl x:Class="FireGuardAI.Views.HardwareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             SnapsToDevicePixels="True">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource BgCanvasBrush}">
+        <StackPanel Margin="20,18">
+            <!-- HOST HARDWARE DIAGNOSTICS -->
+            <Grid Margin="0,0,0,10">
+                <TextBlock Text="HOST COMPUTE &amp; POWER TELEMETRY"
+                           Style="{StaticResource T6Eyebrow}"
+                           VerticalAlignment="Center" />
+                <Button Command="{Binding ReScanHardwareCommand}"
+                        Style="{StaticResource GhostButton}"
+                        HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="{StaticResource IconProbeRefresh}"
+                              Style="{StaticResource SharpIconPath}"
+                              Width="13" Height="13"
+                              Stroke="{StaticResource TextPrimaryBrush}"
+                              Margin="0,0,7,0" />
+                        <TextBlock Text="RE-SCAN HOST HARDWARE" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <Border Background="{StaticResource BgPanelBrush}"
+                    BorderBrush="{StaticResource BorderHairlineBrush}"
+                    BorderThickness="1"
+                    Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="16,14">
+                        <TextBlock Text="PRIMARY GPU" Style="{StaticResource T6Eyebrow}" />
+                        <TextBlock Text="{Binding Hardware.GpuName}" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrightBrush}" TextWrapping="Wrap" Margin="0,6,0,4" />
+                        <TextBlock Text="{Binding HardwareGpuDetail}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Rectangle Grid.Column="1" Fill="{StaticResource BorderHairlineBrush}" />
+
+                    <StackPanel Grid.Column="2" Margin="16,14">
+                        <TextBlock Text="PROCESSOR (CPU)" Style="{StaticResource T6Eyebrow}" />
+                        <TextBlock Text="{Binding Hardware.CpuName}" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,6,0,4" />
+                        <TextBlock Text="{Binding HardwareCpuDetail}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Rectangle Grid.Column="3" Fill="{StaticResource BorderHairlineBrush}" />
+
+                    <StackPanel Grid.Column="4" Margin="16,14">
+                        <TextBlock Text="POWER &amp; THERMAL STATE" Style="{StaticResource T6Eyebrow}" />
+                        <TextBlock Text="{Binding Hardware.PowerSummary}" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource ClearBrush}" Margin="0,6,0,4" />
+                        <TextBlock Text="{Binding SidebarPowerLine}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Rectangle Grid.Column="5" Fill="{StaticResource BorderHairlineBrush}" />
+
+                    <StackPanel Grid.Column="6" Margin="16,14">
+                        <TextBlock Text="RUNTIME PROBE" Style="{StaticResource T6Eyebrow}" />
+                        <TextBlock Text="{Binding HardwareRuntimesLine}" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,6,0,4" />
+                        <TextBlock Text="{Binding Hardware.OsVersion}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 2x2 EXECUTION BACKEND ACCELERATION MATRIX -->
+            <TextBlock Text="MULTI-BACKEND ACCELERATION MATRIX (ONE-CLICK SWITCH)"
+                       Style="{StaticResource T6Eyebrow}"
+                       Margin="0,0,0,10" />
+
+            <UniformGrid Columns="2">
+                <!-- DirectML -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="1"
+                        Margin="0,0,10,12">
+                    <Grid>
+                        <Rectangle Height="2" VerticalAlignment="Top" Fill="#76B900" />
+                        <StackPanel Margin="18,16">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="ONNX Runtime — DirectML" Style="{StaticResource T3Section}" />
+                                    <TextBlock Text="UNIVERSAL DX12 GPU · NVIDIA / AMD / INTEL" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" Foreground="#76B900" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SharpBadge}" BorderBrush="#76B900">
+                                    <TextBlock Text="{Binding DirectMlBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="#76B900" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{Binding OnnxModelPath}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,12,0,12" />
+                            <Button Content="ACTIVATE DIRECTML BACKEND"
+                                    Command="{Binding SwitchBackendAndReloadCommand}"
+                                    CommandParameter="directml"
+                                    Style="{StaticResource SecondaryActionButton}"
+                                    HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- NVIDIA TensorRT -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="1"
+                        Margin="10,0,0,12">
+                    <Grid>
+                        <Rectangle Height="2" VerticalAlignment="Top" Fill="#76B900" />
+                        <StackPanel Margin="18,16">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="NVIDIA TensorRT / CUDA" Style="{StaticResource T3Section}" />
+                                    <TextBlock Text="NATIVE TENSORRT 11.0 · FP16 ULTRA-LOW LATENCY" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" Foreground="#76B900" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SharpBadge}">
+                                    <TextBlock Text="{Binding TensorRtBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{Binding TensorRtModelPath}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,12,0,12" />
+                            <Button Content="ACTIVATE TENSORRT BACKEND"
+                                    Command="{Binding SwitchBackendAndReloadCommand}"
+                                    CommandParameter="tensorrt"
+                                    Style="{StaticResource SecondaryActionButton}"
+                                    HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- OpenVINO -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="1"
+                        Margin="0,0,10,0">
+                    <Grid>
+                        <Rectangle Height="2" VerticalAlignment="Top" Fill="#0071C5" />
+                        <StackPanel Margin="18,16">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="OpenVINO IR Runtime" Style="{StaticResource T3Section}" />
+                                    <TextBlock Text="INTEL CPU / iGPU / AUTO · LOW DISCHARGE" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" Foreground="#0095FF" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SharpBadge}" BorderBrush="#0071C5">
+                                    <TextBlock Text="{Binding OpenVinoBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="#0095FF" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{Binding OpenVinoModelPath}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,12,0,12" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="ACTIVATE OPENVINO BACKEND"
+                                        Command="{Binding SwitchBackendAndReloadCommand}"
+                                        CommandParameter="openvino"
+                                        Style="{StaticResource SecondaryActionButton}"
+                                        Margin="0,0,10,0" />
+                                <ComboBox ItemsSource="{Binding OpenVinoDeviceChoices}"
+                                          SelectedItem="{Binding SelectedOpenVinoDevice}"
+                                          Style="{StaticResource SharpComboBox}"
+                                          Width="90" Height="30" MinHeight="30" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- CPU Fallback -->
+                <Border Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="1"
+                        Margin="10,0,0,0">
+                    <Grid>
+                        <Rectangle Height="2" VerticalAlignment="Top" Fill="{StaticResource BorderFocusBrush}" />
+                        <StackPanel Margin="18,16">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="ONNX Runtime — CPU" Style="{StaticResource T3Section}" />
+                                    <TextBlock Text="MULTI-THREAD X64 · 100% PORTABLE FALLBACK" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SharpBadge}">
+                                    <TextBlock Text="{Binding CpuBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{Binding CpuSubtitle}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,12,0,12" />
+                            <Button Content="ACTIVATE CPU BACKEND"
+                                    Command="{Binding SwitchBackendAndReloadCommand}"
+                                    CommandParameter="cpu"
+                                    Style="{StaticResource SecondaryActionButton}"
+                                    HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

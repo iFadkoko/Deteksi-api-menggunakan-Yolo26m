@@ -1,0 +1,356 @@
+<Window x:Class="FireGuardAI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:FireGuardAI.Views"
+        Title="FireGuard AI v2 — YOLOv26m Real-Time Fire &amp; Smoke Detection"
+        Width="1440" Height="900"
+        MinWidth="1220" MinHeight="760"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFontFamily}"
+        KeyDown="Window_KeyDown">
+
+    <Grid x:Name="RootShellGrid" SnapsToDevicePixels="True" Background="{StaticResource BgCanvasBrush}">
+        <!-- ============================================================== -->
+        <!-- MAIN APPLICATION SHELL (220px LEFT SIDEBAR + 40px TOP STRIP)   -->
+        <!-- ============================================================== -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT NAVIGATION SIDEBAR (220px) -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource BgChromeBrush}"
+                    BorderBrush="{StaticResource BorderHairlineBrush}"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="56" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- BRAND HEADER -->
+                    <Border Grid.Row="0"
+                            BorderBrush="{StaticResource BorderHairlineBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="16,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="26" Height="26"
+                                    Background="{StaticResource FireDimBrush}"
+                                    BorderBrush="{StaticResource FireBrush}"
+                                    BorderThickness="1"
+                                    Margin="0,0,11,0">
+                                <Path Data="{StaticResource IconFlameHazard}"
+                                      Style="{StaticResource SharpIconPath}"
+                                      Width="14" Height="14"
+                                      Stroke="{StaticResource FireBrush}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="FIREGUARD AI"
+                                           FontFamily="{StaticResource UiFontFamily}"
+                                           FontSize="13" FontWeight="Bold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="V2.0 // YOLO26M"
+                                           FontFamily="{StaticResource MonoFontFamily}"
+                                           FontSize="9.5" FontWeight="Medium"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="0,1,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- WORKSPACE NAVIGATION (5 VIEWS WITH SHARP GEOMETRIC VECTOR ICONS) -->
+                    <StackPanel Grid.Row="1" Margin="0,14,0,0">
+                        <TextBlock Text="WORKSPACE"
+                                   Style="{StaticResource T6Eyebrow}"
+                                   Margin="18,0,18,8" />
+
+                        <RadioButton GroupName="SidebarNav"
+                                     Style="{StaticResource SidebarNavButton}"
+                                     IsChecked="{Binding ActiveWorkspace, Mode=OneWay, Converter={StaticResource EqToBool}, ConverterParameter=LiveMonitor}"
+                                     Command="{Binding NavigateLiveMonitorCommand}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconMonitorReticle}"
+                                      Style="{StaticResource SharpIconPath}"
+                                      Width="17" Height="17"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Margin="0,0,12,0" />
+                                <TextBlock Text="Live Monitor" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="SidebarNav"
+                                     Style="{StaticResource SidebarNavButton}"
+                                     IsChecked="{Binding ActiveWorkspace, Mode=OneWay, Converter={StaticResource EqToBool}, ConverterParameter=Cameras}"
+                                     Command="{Binding NavigateCamerasCommand}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconCameraMatrix}"
+                                      Style="{StaticResource SharpIconPath}"
+                                      Width="17" Height="17"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Margin="0,0,12,0" />
+                                <TextBlock Text="Cameras" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="SidebarNav"
+                                     Style="{StaticResource SidebarNavButton}"
+                                     IsChecked="{Binding ActiveWorkspace, Mode=OneWay, Converter={StaticResource EqToBool}, ConverterParameter=Telemetry}"
+                                     Command="{Binding NavigateTelemetryCommand}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconTelemetryWave}"
+                                      Style="{StaticResource SharpIconPath}"
+                                      Width="17" Height="17"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Margin="0,0,12,0" />
+                                <TextBlock Text="Telemetry" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="SidebarNav"
+                                     Style="{StaticResource SidebarNavButton}"
+                                     IsChecked="{Binding ActiveWorkspace, Mode=OneWay, Converter={StaticResource EqToBool}, ConverterParameter=Hardware}"
+                                     Command="{Binding NavigateHardwareCommand}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconHardwareChip}"
+                                      Style="{StaticResource SharpIconPath}"
+                                      Width="17" Height="17"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Margin="0,0,12,0" />
+                                <TextBlock Text="Hardware" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="SidebarNav"
+                                     Style="{StaticResource SidebarNavButton}"
+                                     IsChecked="{Binding ActiveWorkspace, Mode=OneWay, Converter={StaticResource EqToBool}, ConverterParameter=Settings}"
+                                     Command="{Binding NavigateSettingsCommand}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconSettingsSliders}"
+                                      Style="{StaticResource SharpIconPath}"
+                                      Width="17" Height="17"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Margin="0,0,12,0" />
+                                <TextBlock Text="Settings" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- BOTTOM ACTIVE PROFILE + [AUTO | NV | AMD | INT] LIVE ACCENT SWITCHER -->
+                    <Border Grid.Row="2"
+                            BorderBrush="{StaticResource BorderHairlineBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="16,14">
+                        <StackPanel>
+                            <TextBlock Text="ACTIVE PROFILE" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,6" />
+                            <TextBlock Text="{Binding SidebarGpuTitle}"
+                                       FontFamily="{StaticResource MonoFontFamily}"
+                                       FontSize="12" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SidebarProfileLine}"
+                                       FontFamily="{StaticResource MonoFontFamily}"
+                                       FontSize="10.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,2,0,3" />
+                            <TextBlock Text="{Binding SidebarPowerLine}"
+                                       FontFamily="{StaticResource MonoFontFamily}"
+                                       FontSize="10" FontWeight="SemiBold"
+                                       Foreground="{StaticResource ClearBrush}"
+                                       Margin="0,0,0,12" />
+
+                            <!-- 4-Segment Sharp Platform Accent Switcher -->
+                            <UniformGrid Columns="4" Height="28">
+                                <Button Command="{Binding SetThemeAutoCommand}" Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="txt" Text="AUTO" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsThemeAuto}" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource AccentTextOnFillBrush}" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Button Command="{Binding SetThemeNvidiaCommand}" Cursor="Hand" Margin="-1,0,0,0">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="txt" Text="NV" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsThemeNvidia}" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="#76B900" />
+                                                    <Setter TargetName="bd" Property="BorderBrush" Value="#76B900" />
+                                                    <Setter TargetName="txt" Property="Foreground" Value="#09090B" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Button Command="{Binding SetThemeAmdCommand}" Cursor="Hand" Margin="-1,0,0,0">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="txt" Text="AMD" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsThemeAmd}" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="#ED1C24" />
+                                                    <Setter TargetName="bd" Property="BorderBrush" Value="#ED1C24" />
+                                                    <Setter TargetName="txt" Property="Foreground" Value="#FFFFFF" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Button Command="{Binding SetThemeIntelCommand}" Cursor="Hand" Margin="-1,0,0,0">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="txt" Text="INT" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsThemeIntel}" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="#0071C5" />
+                                                    <Setter TargetName="bd" Property="BorderBrush" Value="#0071C5" />
+                                                    <Setter TargetName="txt" Property="Foreground" Value="#FFFFFF" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT STAGE: 40px TOP UTILITY STRIP + ACTIVE WORKSPACE VIEW -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 40PX TOP UTILITY STRIP (DYNAMIC CONTEXT ACTIONS PER VIEW) -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource BgChromeBrush}"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,0">
+                    <Grid>
+                        <TextBlock Text="{Binding TopBreadcrumbText}"
+                                   FontFamily="{StaticResource MonoFontFamily}"
+                                   FontSize="11.5" FontWeight="Medium"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,420,0" />
+
+                        <!-- Monitor / Telemetry / Hardware Utility Actions -->
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+                            <!-- Cameras Context Action: RE-PROBE HARDWARE -->
+                            <Button Command="{Binding ProbeCameraHardwareCommand}"
+                                    Style="{StaticResource GhostButton}"
+                                    Height="26" MinHeight="26"
+                                    Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=Cameras}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconProbeRefresh}" Style="{StaticResource SharpIconPath}" Width="12" Height="12" Stroke="{StaticResource TextPrimaryBrush}" Margin="0,0,7,0" />
+                                    <TextBlock Text="RE-PROBE HARDWARE" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Settings Context Actions: RE-RUN SETUP WIZARD + APPLY & RELOAD -->
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=Settings}">
+                                <Button Command="{Binding ReRunFirstRunWizardCommand}"
+                                        Style="{StaticResource GhostButton}"
+                                        Height="26" MinHeight="26"
+                                        Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource IconProbeRefresh}" Style="{StaticResource SharpIconPath}" Width="12" Height="12" Stroke="{StaticResource TextPrimaryBrush}" Margin="0,0,7,0" />
+                                        <TextBlock Text="RE-RUN SETUP WIZARD" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="APPLY &amp; RELOAD"
+                                        Command="{Binding ReloadEngineCommand}"
+                                        Style="{StaticResource PrimaryActionButton}"
+                                        Height="26" MinHeight="26"
+                                        Padding="14,0" />
+                            </StackPanel>
+
+                            <!-- Live Monitor / Telemetry / Hardware Actions -->
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=!Cameras}">
+                                <StackPanel Orientation="Horizontal"
+                                            Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=!Settings}">
+                                    <!-- Active Backend + Device Badge -->
+                                    <Border Height="26"
+                                            Background="{DynamicResource AccentDimBrush}"
+                                            BorderBrush="{DynamicResource AccentBrush}"
+                                            BorderThickness="1"
+                                            Padding="10,0"
+                                            Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding TopBackendDeviceBadge}"
+                                                   FontFamily="{StaticResource MonoFontFamily}"
+                                                   FontSize="10.5" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrightBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+
+                                    <!-- Snapshot [S] -->
+                                    <Button Command="{Binding TakeSnapshotCommand}"
+                                            Style="{StaticResource GhostButton}"
+                                            Height="26" MinHeight="26"
+                                            Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconSnapshotShutter}" Style="{StaticResource SharpIconPath}" Width="12" Height="12" Stroke="{StaticResource TextPrimaryBrush}" Margin="0,0,7,0" />
+                                            <TextBlock Text="SNAPSHOT [S]" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Stop / Start Feed -->
+                                    <Button Content="{Binding StreamToggleLabel}"
+                                            Command="{Binding ToggleStreamCommand}"
+                                            Style="{StaticResource DangerButton}"
+                                            Height="26" MinHeight="26"
+                                            Padding="12,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ACTIVE WORKSPACE VIEWS -->
+                <Grid Grid.Row="1">
+                    <views:LiveMonitorView Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=LiveMonitor}" />
+                    <views:CamerasMatrixView Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=Cameras}" />
+                    <views:TelemetryView Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=Telemetry}" />
+                    <views:HardwareView Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=Hardware}" />
+                    <views:SettingsView Visibility="{Binding ActiveWorkspace, Converter={StaticResource EqToVis}, ConverterParameter=Settings}" />
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ============================================================== -->
+        <!-- ONE-TIME FIRST-RUN HARDWARE & DISCHARGE WIZARD OVERLAY         -->
+        <!-- ============================================================== -->
+        <views:FirstRunWizardView Visibility="{Binding ShowFirstRunWizard, Converter={StaticResource BoolToVis}}" />
+    </Grid>
+</Window>

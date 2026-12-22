@@ -1,0 +1,649 @@
+<UserControl x:Class="FireGuardAI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             SnapsToDevicePixels="True">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource BgCanvasBrush}">
+        <Grid Background="{StaticResource BgPanelBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="1" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ========================================================== -->
+            <!-- LEFT COLUMN: ACTIVE HARDWARE, BACKEND & DISCHARGE PROFILE  -->
+            <!-- ========================================================== -->
+            <StackPanel Grid.Column="0">
+                <!-- 1. ACTIVE HARDWARE & DEDICATED GPU -->
+                <Border Padding="20,16"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <TextBlock Text="ACTIVE HARDWARE &amp; DEDICATED GPU"
+                                   Style="{StaticResource T6Eyebrow}"
+                                   Margin="0,0,0,10" />
+
+                        <Border Background="{StaticResource BgCanvasBrush}"
+                                BorderBrush="{StaticResource BorderHairlineBrush}"
+                                BorderThickness="1"
+                                Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="1" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="12,9">
+                                    <TextBlock Text="CPU" Style="{StaticResource T6Eyebrow}" />
+                                    <TextBlock Text="{Binding Hardware.CpuName}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Rectangle Grid.Row="0" Grid.Column="1" Fill="{StaticResource BorderHairlineBrush}" />
+                                <StackPanel Grid.Row="0" Grid.Column="2" Margin="12,9">
+                                    <TextBlock Text="GPU" Style="{StaticResource T6Eyebrow}" />
+                                    <TextBlock Text="{Binding SidebarGpuTitle}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrightBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                </StackPanel>
+
+                                <Rectangle Grid.Row="1" Grid.ColumnSpan="3" Fill="{StaticResource BorderHairlineBrush}" />
+
+                                <StackPanel Grid.Row="2" Grid.Column="0" Margin="12,9">
+                                    <TextBlock Text="VRAM / DRIVER" Style="{StaticResource T6Eyebrow}" />
+                                    <TextBlock Text="{Binding HardwareGpuDetail}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Rectangle Grid.Row="2" Grid.Column="1" Fill="{StaticResource BorderHairlineBrush}" />
+                                <StackPanel Grid.Row="2" Grid.Column="2" Margin="12,9">
+                                    <TextBlock Text="ACCELERATORS" Style="{StaticResource T6Eyebrow}" />
+                                    <TextBlock Text="{Binding HardwareRuntimesLine}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource ClearBrush}" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="DEDICATED GPU MODE" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,7" />
+                        <UniformGrid Columns="2">
+                            <Button Command="{Binding SetDedicatedGpuYesCommand}" Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Height="34" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Padding="12,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path x:Name="ico" Data="{StaticResource IconGpuDedicated}" Style="{StaticResource SharpIconPath}" Width="14" Height="14" Stroke="{StaticResource TextMutedBrush}" Margin="0,0,8,0" />
+                                                <TextBlock x:Name="txt" Text="YES — USE DEDICATED GPU" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding UseDedicatedGpu}" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="ico" Property="Stroke" Value="{DynamicResource AccentBrightBrush}" />
+                                                <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button Command="{Binding SetDedicatedGpuNoCommand}" Cursor="Hand" Margin="-1,0,0,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Height="34" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Padding="12,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path x:Name="ico" Data="{StaticResource IconHardwareChip}" Style="{StaticResource SharpIconPath}" Width="14" Height="14" Stroke="{StaticResource TextMutedBrush}" Margin="0,0,8,0" />
+                                                <TextBlock x:Name="txt" Text="NO — INTEGRATED / CPU ONLY" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding UseDedicatedGpu}" Value="False">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="ico" Property="Stroke" Value="{DynamicResource AccentBrightBrush}" />
+                                                <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. INFERENCE EXECUTION BACKEND (4 COMPACT CLICKABLE ROWS) -->
+                <Border Padding="20,16"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <TextBlock Text="INFERENCE EXECUTION BACKEND"
+                                   Style="{StaticResource T6Eyebrow}"
+                                   Margin="0,0,0,10" />
+
+                        <!-- DirectML Row -->
+                        <Button Command="{Binding SelectBackendDirectMlCommand}" Cursor="Hand" Margin="0,0,0,8">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="14,11">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="ONNX Runtime — DirectML" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding DirectMlSubtitle}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Border x:Name="badge" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="78" Padding="10,4" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="badgeTxt" Text="{Binding DirectMlBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedBackend}" Value="DirectML">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding DirectMlBadge}" Value="ACTIVE">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- TensorRT Row -->
+                        <Button Command="{Binding SelectBackendTensorRtCommand}" Cursor="Hand" Margin="0,0,0,8">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="14,11">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="NVIDIA TensorRT / CUDA" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding TensorRtSubtitle}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Border x:Name="badge" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="78" Padding="10,4" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="badgeTxt" Text="{Binding TensorRtBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedBackend}" Value="TensorRt">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding TensorRtBadge}" Value="ACTIVE">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- OpenVINO Row -->
+                        <Button Command="{Binding SelectBackendOpenVinoCommand}" Cursor="Hand" Margin="0,0,0,8">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="14,11">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="OpenVINO IR Runtime" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding OpenVinoSubtitle}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Border x:Name="badge" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="78" Padding="10,4" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="badgeTxt" Text="{Binding OpenVinoBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedBackend}" Value="OpenVino">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding OpenVinoBadge}" Value="ACTIVE">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- CPU Row -->
+                        <Button Command="{Binding SelectBackendCpuCommand}" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="14,11">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="ONNX Runtime — CPU" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding CpuSubtitle}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Border x:Name="badge" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="78" Padding="10,4" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="badgeTxt" Text="{Binding CpuBadge}" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedBackend}" Value="Cpu">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CpuBadge}" Value="ACTIVE">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="badgeTxt" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. POWER & DISCHARGE PROFILE + FPS CEILING + THREADS -->
+                <Border Padding="20,16">
+                    <StackPanel>
+                        <TextBlock Text="POWER &amp; DISCHARGE PROFILE" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,10" />
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Command="{Binding SetPowerAcCommand}" Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="12,11">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path x:Name="ico" Data="{StaticResource IconPowerDischarge}" Style="{StaticResource SharpIconPath}" Width="12" Height="12" Stroke="{StaticResource TextMutedBrush}" Margin="0,0,6,0" />
+                                                    <TextBlock x:Name="t1" Text="AC PERFORMANCE" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <TextBlock x:Name="t2" Text="UNLIMITED FPS" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,7,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedPowerProfile}" Value="AcPerformance">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="ico" Property="Stroke" Value="{DynamicResource AccentBrightBrush}" />
+                                                <Setter TargetName="t1" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                <Setter TargetName="t2" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button Grid.Column="2" Command="{Binding SetPowerBalancedCommand}" Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="12,11">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path x:Name="ico" Data="{StaticResource IconPowerDischarge}" Style="{StaticResource SharpIconPath}" Width="12" Height="12" Stroke="{StaticResource TextMutedBrush}" Margin="0,0,6,0" />
+                                                    <TextBlock x:Name="t1" Text="BALANCED" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <TextBlock x:Name="t2" Text="30 FPS CAP" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,7,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedPowerProfile}" Value="BalancedHybrid">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="ico" Property="Stroke" Value="{DynamicResource AccentBrightBrush}" />
+                                                <Setter TargetName="t1" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                <Setter TargetName="t2" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button Grid.Column="4" Command="{Binding SetPowerBatteryCommand}" Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="12,11">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path x:Name="ico" Data="{StaticResource IconPowerDischarge}" Style="{StaticResource SharpIconPath}" Width="12" Height="12" Stroke="{StaticResource TextMutedBrush}" Margin="0,0,6,0" />
+                                                    <TextBlock x:Name="t1" Text="BATTERY ECO" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <TextBlock x:Name="t2" Text="15 FPS CAP" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,7,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedPowerProfile}" Value="BatteryEco">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="ico" Property="Stroke" Value="{DynamicResource AccentBrightBrush}" />
+                                                <Setter TargetName="t1" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                <Setter TargetName="t2" Property="Foreground" Value="{DynamicResource AccentBrightBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+
+                        <TextBlock Text="TARGET FPS CEILING" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,7" />
+                        <UniformGrid Columns="4" Margin="0,0,0,14">
+                            <RadioButton Content="UNLIMITED" GroupName="FpsCeiling" Style="{StaticResource SharpSegmentRadioButton}"
+                                         IsChecked="{Binding TargetFpsCeiling, Mode=OneWay, Converter={StaticResource IntEq}, ConverterParameter=0}"
+                                         Command="{Binding SetFpsCeiling0Command}" />
+                            <RadioButton Content="60 FPS" GroupName="FpsCeiling" Style="{StaticResource SharpSegmentRadioButton}"
+                                         IsChecked="{Binding TargetFpsCeiling, Mode=OneWay, Converter={StaticResource IntEq}, ConverterParameter=60}"
+                                         Command="{Binding SetFpsCeiling60Command}" Margin="-1,0,0,0" />
+                            <RadioButton Content="30 FPS" GroupName="FpsCeiling" Style="{StaticResource SharpSegmentRadioButton}"
+                                         IsChecked="{Binding TargetFpsCeiling, Mode=OneWay, Converter={StaticResource IntEq}, ConverterParameter=30}"
+                                         Command="{Binding SetFpsCeiling30Command}" Margin="-1,0,0,0" />
+                            <RadioButton Content="15 FPS" GroupName="FpsCeiling" Style="{StaticResource SharpSegmentRadioButton}"
+                                         IsChecked="{Binding TargetFpsCeiling, Mode=OneWay, Converter={StaticResource IntEq}, ConverterParameter=15}"
+                                         Command="{Binding SetFpsCeiling15Command}" Margin="-1,0,0,0" />
+                        </UniformGrid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- CPU Worker Threads Stepper -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="CPU WORKER THREADS" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,6" />
+                                <Border Height="34" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Padding="10,0">
+                                    <Grid>
+                                        <TextBlock Text="{Binding CpuThreadsDisplay}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Content="−" Command="{Binding DecrementCpuThreadsCommand}" Style="{StaticResource GhostButton}" Width="24" Height="22" MinHeight="22" Padding="0" Margin="0,0,4,0" />
+                                            <Button Content="+" Command="{Binding IncrementCpuThreadsCommand}" Style="{StaticResource GhostButton}" Width="24" Height="22" MinHeight="22" Padding="0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Auto-Probe Toggle -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="WEBCAM HARDWARE PROBE" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,6" />
+                                <Border Height="34" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Padding="10,0">
+                                    <CheckBox Content="Auto-probe on startup"
+                                              IsChecked="{Binding AutoProbeWebcamOnStartup}"
+                                              Style="{StaticResource SharpToggleSwitch}"
+                                              VerticalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Thermal guard: lowers FPS cap automatically when switching to Balanced or Battery Eco."
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- VERTICAL 1PX HAIRLINE DIVIDER -->
+            <Rectangle Grid.Column="1" Fill="{StaticResource BorderHairlineBrush}" />
+
+            <!-- ========================================================== -->
+            <!-- RIGHT COLUMN: MODEL PATHS, PLATFORM THEME, STORAGE & LIFE  -->
+            <!-- ========================================================== -->
+            <StackPanel Grid.Column="2">
+                <!-- 1. MODEL FILE PATHS -->
+                <Border Padding="20,16"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <TextBlock Text="MODEL FILE PATHS" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="ONNX Model (YOLO26m · 4 Classes)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                        <Grid Margin="0,0,0,11">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="84" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding OnnxModelDisplayPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding OnnxModelPath}" Style="{StaticResource SharpTextBox}" Height="32" />
+                            <Button Grid.Column="2" Content="BROWSE" Command="{Binding BrowseOnnxModelCommand}" Style="{StaticResource SecondaryActionButton}" Height="32" />
+                        </Grid>
+
+                        <TextBlock Text="OpenVINO IR Model (XML + BIN)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                        <Grid Margin="0,0,0,11">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="84" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding OpenVinoModelDisplayPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding OpenVinoModelPath}" Style="{StaticResource SharpTextBox}" Height="32" />
+                            <Button Grid.Column="2" Content="BROWSE" Command="{Binding BrowseOpenVinoModelCommand}" Style="{StaticResource SecondaryActionButton}" Height="32" />
+                        </Grid>
+
+                        <TextBlock Text="NVIDIA TensorRT Engine (.engine / .plan)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="84" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding TensorRtModelDisplayPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding TensorRtModelPath}" Style="{StaticResource SharpTextBox}" Height="32" />
+                            <Button Grid.Column="2" Content="BROWSE" Command="{Binding BrowseTensorRtModelCommand}" Style="{StaticResource SecondaryActionButton}" Height="32" />
+                        </Grid>
+
+                        <Border Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="12,8">
+                            <CheckBox Content="FP16 ENGINE CACHE  (%LocalAppData%\FireGuardAI\trt_cache)"
+                                      IsChecked="{Binding EnableFp16Cache}"
+                                      Style="{StaticResource SharpToggleSwitch}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. HARDWARE PLATFORM ACCENT THEME -->
+                <Border Padding="20,16"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <TextBlock Text="HARDWARE PLATFORM ACCENT THEME" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,10" />
+
+                        <UniformGrid Columns="4" Margin="0,0,0,10">
+                            <!-- AUTO-DETECT -->
+                            <Button Command="{Binding SetThemeAutoCommand}" Cursor="Hand" Margin="0,0,8,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="11,10">
+                                            <StackPanel>
+                                                <Border Width="18" Height="18" Background="#2A2A32" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                                                <TextBlock Text="AUTO-DETECT" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Hardware Match" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsThemeAuto}" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- NVIDIA -->
+                            <Button Command="{Binding SetThemeNvidiaCommand}" Cursor="Hand" Margin="0,0,8,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="11,10">
+                                            <StackPanel>
+                                                <Rectangle Width="18" Height="18" Fill="#76B900" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                                                <TextBlock Text="NVIDIA" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="#76B900" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" Foreground="#76B900" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsThemeNvidia}" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="#162105" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="#76B900" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- AMD -->
+                            <Button Command="{Binding SetThemeAmdCommand}" Cursor="Hand" Margin="0,0,8,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="11,10">
+                                            <StackPanel>
+                                                <Rectangle Width="18" Height="18" Fill="#ED1C24" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                                                <TextBlock Text="AMD" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="#ED1C24" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" Foreground="#ED1C24" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsThemeAmd}" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="#26090B" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="#ED1C24" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- INTEL -->
+                            <Button Command="{Binding SetThemeIntelCommand}" Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="11,10">
+                                            <StackPanel>
+                                                <Rectangle Width="18" Height="18" Fill="#0071C5" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                                                <TextBlock Text="INTEL" FontFamily="{StaticResource MonoFontFamily}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                <TextBlock Text="#0071C5" FontFamily="{StaticResource MonoFontFamily}" FontSize="10" Foreground="#0071C5" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsThemeIntel}" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="#061829" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="#0071C5" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </UniformGrid>
+
+                        <TextBlock Text="Accent applies strictly to active rails, primary actions &amp; focus borders — obsidian surfaces stay neutral."
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. ALERTS & CAPTURE STORAGE -->
+                <Border Padding="20,16"
+                        BorderBrush="{StaticResource BorderHairlineBrush}"
+                        BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <TextBlock Text="ALERTS &amp; CAPTURE STORAGE" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="Snapshot Directory" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                        <Grid Margin="0,0,0,11">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="84" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding SnapshotDirectory, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SharpTextBox}" Height="32" />
+                            <Button Grid.Column="2" Content="BROWSE" Command="{Binding BrowseSnapshotDirectoryCommand}" Style="{StaticResource SecondaryActionButton}" Height="32" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="11,7">
+                                <CheckBox Content="Auto-Snapshot on Fire" IsChecked="{Binding AutoSnapshotOnFire}" Style="{StaticResource SharpToggleSwitch}" />
+                            </Border>
+                            <Border Grid.Column="2" Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="11,7">
+                                <CheckBox Content="Audible Hazard Chime" IsChecked="{Binding AlertSoundEnabled}" Style="{StaticResource SharpToggleSwitch}" />
+                            </Border>
+                        </Grid>
+
+                        <Border Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="12,8">
+                            <Grid>
+                                <TextBlock Text="CSV Event Log Retention" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="30 DAYS  ·  MAX 50,000 ROWS" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. CONFIGURATION & FIRST-RUN WIZARD LIFECYCLE -->
+                <Border Padding="20,16">
+                    <StackPanel>
+                        <TextBlock Text="CONFIGURATION &amp; FIRST-RUN WIZARD LIFECYCLE" Style="{StaticResource T6Eyebrow}" Margin="0,0,0,10" />
+
+                        <Border Background="{StaticResource BgCanvasBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1" Padding="12,10" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding ConfigPathDisplay, StringFormat=CONFIG: {0}}"
+                                           FontFamily="{StaticResource MonoFontFamily}"
+                                           FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding ConfigPersistenceLine}"
+                                           FontFamily="{StaticResource MonoFontFamily}"
+                                           FontSize="11"
+                                           Foreground="{StaticResource ClearBrush}"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Command="{Binding ReRunFirstRunWizardCommand}" Style="{StaticResource SecondaryActionButton}" Height="34">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconProbeRefresh}" Style="{StaticResource SharpIconPath}" Width="13" Height="13" Stroke="{StaticResource TextPrimaryBrush}" Margin="0,0,7,0" />
+                                    <TextBlock Text="RE-RUN FIRST-RUN WIZARD" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="2" Content="RESET DEFAULTS"
+                                    Command="{Binding ResetDefaultsCommand}"
+                                    Style="{StaticResource DangerButton}"
+                                    Height="34" Padding="14,0" />
+
+                            <Button Grid.Column="4" Content="APPLY &amp; RELOAD ENGINE"
+                                    Command="{Binding ReloadEngineCommand}"
+                                    Style="{StaticResource PrimaryActionButton}"
+                                    Height="34" />
+                        </Grid>
+
+                        <TextBlock Text="Applying backend or model changes reloads the inference session cleanly without losing camera selection."
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

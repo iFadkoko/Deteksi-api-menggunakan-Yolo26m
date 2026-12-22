@@ -1,0 +1,18 @@
+[
+  {
+    "command": "image.place",
+    "params": {
+      "path": "D:\\Coding2\\fire and smoke\\Deteksi-api-menggunakan-Yolo26m\\Assets\\SampleMedia\\sample_fire_industrial.jpg",
+      "target": 211,
+      "mode": "fill"
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "D:\\Coding2\\fire and smoke\\Deteksi-api-menggunakan-Yolo26m\\Design\\v2\\assets\\sample_nofire_warehouse.jpg",
+      "target": 568,
+      "mode": "fill"
+    }
+  }
+]

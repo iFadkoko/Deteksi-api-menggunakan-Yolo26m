@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- AMD Red Platform Accent (FigCraft v2) -->
+    <Color x:Key="AccentColor">#ED1C24</Color>
+    <Color x:Key="AccentBrightColor">#FF4A52</Color>
+    <Color x:Key="AccentDimColor">#26090B</Color>
+    <Color x:Key="AccentTintColor">#24ED1C24</Color>
+    <Color x:Key="AccentTextOnFillColor">#FFFFFF</Color>
+    <Color x:Key="AccentTextOnColor">#FFFFFF</Color>
+
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBrightColor}" />
+    <SolidColorBrush x:Key="AccentDimBrush" Color="{StaticResource AccentDimColor}" />
+    <SolidColorBrush x:Key="AccentTintBrush" Color="{StaticResource AccentTintColor}" />
+    <SolidColorBrush x:Key="AccentTextOnFillBrush" Color="{StaticResource AccentTextOnFillColor}" />
+    <SolidColorBrush x:Key="AccentTextOnBrush" Color="{StaticResource AccentTextOnColor}" />
+</ResourceDictionary>
