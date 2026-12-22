@@ -13,6 +13,14 @@ Sistem deteksi kebakaran dan asap real-time berbasis **YOLOv26m** (Ultralytics),
 > - **[📦 Portable Edition (`FireGuardAI-Portable-2.0.0-win-x64.zip`)](https://github.com/iFadkoko/Deteksi-api-menggunakan-Yolo26m/releases/download/v2.0.0/FireGuardAI-Portable-2.0.0-win-x64.zip)** — Ekstrak dan langsung jalankan `FireGuardAI.exe` tanpa instalasi.
 > - **[🏷️ Halaman Rilis v2.0.0 & Checksum SHA-256](https://github.com/iFadkoko/Deteksi-api-menggunakan-Yolo26m/releases/tag/v2.0.0)**
 
+> [!IMPORTANT]
+> **🧠 Akses AI Model & Lisensi (Skripsi)**
+> Repository ini berfokus pada rilis **aplikasi desktop FireGuard AI v2.0.0** (paket rilis hanya menyertakan bobot standar/demo non-Kaggle agar aplikasi dapat langsung dicoba).
+> **Model AI hasil pelatihan dataset besar / versi Kaggle (penelitian skripsi)** serta **pipeline *fine-tuning*** bersifat **privat dan TIDAK di-upload ke GitHub**.
+>
+> **Ingin menggunakan AI model terlatih saya (versi full dataset / skripsi)?**
+> Silakan hubungi saya langsung melalui Instagram: **[@___ifad](https://www.instagram.com/___ifad/)**
+
 ![FireGuard AI v2 Live Monitor — NVIDIA Green](Docs/screenshots/v2/02_live_monitor_nvidia_fire.png)
 
 ---
@@ -209,59 +217,36 @@ Deteksi-api-menggunakan-Yolo26m/
 │   └── FireGuardAI.iss             ← Script Inno Setup 6 (membuat Setup v2.0.0 .exe)
 │
 ├── Assets/SampleMedia/             ← Gambar sampel untuk uji & demo deteksi
-├── Models/                         ← File model weights (bobot besar di-gitignore / tersedia di Release)
-├── FineTuning/                     ← Script training & validasi model YOLOv26m
+├── Models/                         ← File model standar (model terlatih privat / Kaggle tidak di-upload)
 ├── Inference/                      ← Script inferensi Python (laptop / low-power OpenVINO)
 ├── Utils/                          ← export_all.py (ONNX/OpenVINO/TensorRT), export.py, checkCUDA.py
-├── Requirements/                   ← Daftar dependensi Python (Fine-Tuning & Inference)
+├── Requirements/                   ← Daftar dependensi Python (Inference)
 └── dataset.yaml                    ← Konfigurasi path dataset & 4 kelas deteksi
 ```
 
 ---
 
-## 🧪 Pipeline Pelatihan & Script Python (Original)
+## 🧪 Script Inferensi Python (Pendamping)
 
-Project ini tetap menyediakan seluruh pipeline pelatihan dan inferensi Python asli:
+Selain aplikasi desktop **FireGuard AI v2.0.0**, repository ini juga menyediakan script inferensi Python ringan untuk perangkat *low-power* / laptop berbasis **OpenVINO**:
 
-| Skenario | Target Hardware | Tujuan & Karakteristik |
-|---|---|---|
-| **Fine-Tuning** | Workstation / PC GPU (NVIDIA) | Pelatihan & fine-tuning model YOLOv26m pada dataset kustom |
-| **Inference** | Perangkat Low-Power / Laptop (CPU/iGPU) | Deteksi real-time hemat daya & ringan via OpenVINO |
-
-### Persyaratan Python
-| Komponen | Versi |
-|---|---|
-| **Python** | `3.10` – `3.13` *(rekomendasi: **3.11**)* |
-
-> [!WARNING]
-> **Hindari Python 3.14+** — beberapa dependensi seperti `torch`, `openvino`, dan `ultralytics` membutuhkan versi Python yang stabil. Gunakan **Python 3.11** untuk kompatibilitas terbaik.
-
-### Skenario Fine-Tuning (GPU Training)
+### Persyaratan Python & Skenario Inference
 | Komponen | Minimum | Rekomendasi |
 |---|---|---|
-| GPU | NVIDIA GTX 1060 (6GB VRAM) | NVIDIA RTX 3060+ (8GB+ VRAM) |
-| RAM | 8 GB | 16 GB+ |
-| CUDA | 12.1 | 12.4 |
-| cuDNN | 8.x | 9.x |
-| OS | Windows 10 / Ubuntu 20.04 | Windows 11 / Ubuntu 22.04 |
-
-### Skenario Inference (Low-Power / Laptop)
-| Komponen | Minimum | Rekomendasi |
-|---|---|---|
+| **Python** | `3.10` – `3.13` *(rekomendasi: **3.11**)* | **3.11** |
 | CPU | Intel Core i5 Gen 10+ / Equivalent | Intel Core i5-1135G7+ (Tiger Lake) |
 | RAM | 8 GB | 16 GB |
 | iGPU | Intel UHD Graphics | Intel Iris Xe Graphics |
 | OS | Windows 10 / Ubuntu 20.04 | Windows 11 |
 
-### Setup Virtual Environment & Dependensi Python
+> [!WARNING]
+> **Hindari Python 3.14+** — beberapa dependensi seperti `openvino` dan `ultralytics` membutuhkan versi Python yang stabil. Gunakan **Python 3.11** untuk kompatibilitas terbaik.
+
+### Setup Virtual Environment & Dependensi Inference
 ```powershell
 python -m venv venv
 venv\Scripts\activate
 
-# Untuk Fine-Tuning (GPU Training):
-pip install -r Requirements/requirementFineTuning.txt
-
-# Atau untuk Inference (Low-Power / OpenVINO):
 pip install -r Requirements/requirementInference.txt
 ```
 
@@ -273,40 +258,23 @@ pip install -r Requirements/requirementInference.txt
 | 2 | `nonfire` | Objek bukan api (negatif / background) |
 | 3 | `smoke` | Asap |
 
-### Hyperparameter Training Default (`FineTuning/RunTraining.py`)
-| Parameter | Nilai | Keterangan |
-|---|---|---|
-| `epochs` | 35 | Jumlah epoch pelatihan |
-| `batch` | -1 | Auto-batch (menyesuaikan VRAM GPU) |
-| `imgsz` | 640 | Resolusi input gambar (640×640 piksel) |
-| `device` | 0 | GPU pertama (index 0) |
-| `task` | detect | Mode object detection |
-
-### Perintah Pipeline Python
+### Perintah Inferensi & Ekspor Model
 ```powershell
-# 1. Cek GPU CUDA
-python Utils/checkCUDA.py
+# 1. Ekspor model multi-backend (ONNX, OpenVINO IR, TensorRT) — gunakan bobot Anda sendiri
+python Utils/export_all.py --weights Models/best.pt --output-dir Models --formats onnx openvino tensorrt
 
-# 2. Fine-tuning model YOLOv26m (35 epoch -> Models/best.pt)
-python FineTuning/RunTraining.py
-
-# 3. Evaluasi akurasi (mAP50, mAP75, mAP50-95)
-python FineTuning/val.py
-
-# 4. Ekspor model multi-backend (ONNX, OpenVINO IR, TensorRT)
-python Utils/export_all.py --weights result/finetune/yolov26m_FireAndSmoke/weights/best.pt --output-dir Models --formats onnx openvino tensorrt
-
-# 5. Ekspor OpenVINO saja (opsional)
+# 2. Ekspor OpenVINO saja (opsional)
 python Utils/export.py
 
-# 6. Inferensi webcam Python (low-power OpenVINO + fallback PyTorch)
+# 3. Inferensi webcam Python (low-power OpenVINO + fallback PyTorch)
 python Inference/webcamLaptop.py --conf 0.35 --imgsz 640 --backend auto --device cpu
 ```
+
+> **Catatan Akses Model AI:** Script *fine-tuning* (`FineTuning/`) dan bobot AI model terlatih versi full dataset / Kaggle **tidak dipublikasikan** di repository ini karena merupakan hasil penelitian skripsi. Untuk permintaan akses atau kolaborasi penggunaan AI model, hubungi Instagram **[@___ifad](https://www.instagram.com/___ifad/)**.
 
 ---
 
 ## 📝 Catatan Penting
 
-- **File rilis binary (`Release/`), output build (`bin/`, `obj/`), dan model ekspor berukuran besar (`Models/best.onnx`, `Models/best_openvino_model/`, `Models/kaggle/`)** tidak disimpan langsung di riwayat Git karena melebihi batas ukuran file GitHub. Seluruh aplikasi siap pakai dan model terbundel dapat diunduh langsung melalui **[GitHub Releases v2.0.0](https://github.com/iFadkoko/Deteksi-api-menggunakan-Yolo26m/releases/tag/v2.0.0)**.
-- **Dataset** dan **virtual environment (`venv/`)** juga dikecualikan melalui `.gitignore`.
-- Folder `Result/` akan terbentuk otomatis saat pelatihan Ultralytics dijalankan.
+- **Model AI terlatih privat (`Models/kaggle/`, `Models/best.pt`, `Models/last.pt`, `*.onnx`, `*.engine`, `Models/best_openvino_model/`) dan script *fine-tuning* (`FineTuning/`, `Requirements/requirementFineTuning.txt`) sengaja di-`.gitignore` dan TIDAK di-upload ke GitHub.** Jika Anda ingin menggunakan AI model terlatih saya, silakan reach out melalui Instagram **[@___ifad](https://www.instagram.com/___ifad/)**.
+- **File rilis binary (`Release/`), output build (`bin/`, `obj/`), dataset, dan virtual environment (`venv/`)** juga dikecualikan melalui `.gitignore`. Aplikasi siap pakai dapat diunduh melalui **[GitHub Releases v2.0.0](https://github.com/iFadkoko/Deteksi-api-menggunakan-Yolo26m/releases/tag/v2.0.0)**.

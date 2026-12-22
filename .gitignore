@@ -11,8 +11,12 @@ App/**/bin/
 App/**/obj/
 *.user
 
-# Large exported model weights (>50–100 MB, bundled in GitHub Release assets)
+# Private thesis / fine-tuning scripts & custom trained AI models (DO NOT UPLOAD)
+FineTuning/
+Requirements/requirementFineTuning.txt
 Models/kaggle/
-Models/best.onnx
-Models/best_openvino_model/
+Models/best.pt
+Models/last.pt
+Models/*.onnx
 Models/*.engine
+Models/best_openvino_model/
